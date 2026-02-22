@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Processing Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #818cf8;
+            --primary-glow: rgba(129, 140, 248, 0.4);
+            --secondary: #c084fc;
+            --secondary-glow: rgba(192, 132, 252, 0.4);
+            --bg: #030712;
+            --glass: rgba(17, 24, 39, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f9fafb;
+            --text-dim: #9ca3af;
+            --success: #10b981;
+            --accent: #f43f5e;
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(129, 140, 248, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(192, 132, 252, 0.15) 0px, transparent 50%);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        header {
+            padding: 3rem 1rem;
+            text-align: center;
+            position: relative;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), var(--secondary), transparent);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 3.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .subtitle {
+            color: var(--text-dim);
+            margin-top: 1rem;
+            font-size: 1.1rem;
+            font-weight: 300;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        main {
+            flex: 1;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 2rem;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 2rem;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 16px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        .dataset-select {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--text-main);
+            border: 1px solid var(--glass-border);
+            border-radius: 1rem;
+            padding: 1rem;
+            font-family: inherit;
+            font-size: 0.9rem;
+            height: 400px;
+            outline: none;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary) transparent;
+        }
+
+        .dataset-select option {
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            margin-bottom: 2px;
+        }
+
+        .dataset-select option:hover {
+            background: rgba(129, 140, 248, 0.1);
+        }
+
+        .mode-container {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 1rem;
+            border: 1px solid var(--glass-border);
+        }
+
+        .mode-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .mode-option:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .mode-option input {
+            margin-top: 0.25rem;
+            accent-color: var(--primary);
+        }
+
+        .mode-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .mode-info strong {
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .mode-info span {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            line-height: 1.4;
+        }
+
+        .btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 1rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 10px 20px -5px var(--primary-glow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px -5px var(--primary-glow);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .upload-zone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            border: 2px dashed var(--glass-border);
+            border-radius: 2rem;
+            padding: 4rem;
+            text-align: center;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--primary);
+            background: rgba(129, 140, 248, 0.05);
+            box-shadow: inset 0 0 40px rgba(129, 140, 248, 0.1);
+        }
+
+        .upload-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--glass);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .results-section {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 1rem;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .image-container {
+            position: relative;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            background: #000;
+            border: 1px solid var(--glass-border);
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .image-label {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            padding: 0.5rem 1rem;
+            border-radius: 0.75rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--primary);
+            border: 1px solid var(--glass-border);
+        }
+
+        .badge-row {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .pixel-badge {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .loader-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 7, 18, 0.8);
+            backdrop-filter: blur(10px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            gap: 2rem;
+        }
+
+        .neon-spinner {
+            width: 80px;
+            height: 80px;
+            border: 4px solid transparent;
+            border-top-color: var(--primary);
+            border-right-color: var(--secondary);
+            border-radius: 50%;
+            animation: rotate 1s linear infinite;
+            filter: drop-shadow(0 0 10px var(--primary));
+        }
+
+        @keyframes rotate {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        #dataset-preview {
+            margin-top: 1rem;
+            width: 100%;
+            aspect-ratio: 16/9;
+            object-fit: contain;
+            background: #000;
+            border-radius: 1rem;
+            border: 1px solid var(--glass-border);
+            display: none;
+        }
+
+        .preview-placeholder {
+            margin-top: 1rem;
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 1rem;
+            border: 1px dashed var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 1024px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .results-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Image Studio</h1>
+        <p class="subtitle">Professional image processing and optimization Studio</p>
+    </header>
+
+    <main>
+        <div class="workspace-grid">
+            <div class="glass-card">
+                <div class="section-title">Asset Library</div>
+                <select id="dataset-select" class="dataset-select" size="14"></select>
+
+                <div id="preview-box">
+                    <img id="dataset-preview" alt="Image Preview">
+                    <div id="placeholder" class="preview-placeholder">Select an asset to preview</div>
+                </div>
+
+                <div class="mode-container">
+                    <div class="section-title" style="margin-bottom: 1rem; font-size: 0.7rem;">Processing Engine</div>
+                    <label class="mode-option">
+                        <input type="radio" name="mode-dataset" value="quick">
+                        <div class="mode-info">
+                            <strong>Quick Mode</strong>
+                            <span>Real-time optimization (~0.5s)</span>
+                        </div>
+                    </label>
+                    <label class="mode-option">
+                        <input type="radio" name="mode-dataset" value="fast" checked>
+                        <div class="mode-info">
+                            <strong>Standard Mode</strong>
+                            <span>Fast watermark cleanup (~1-2s)</span>
+                        </div>
+                    </label>
+                    <label class="mode-option">
+                        <input type="radio" name="mode-dataset" value="full">
+                        <div class="mode-info">
+                            <strong>Ultra Mode</strong>
+                            <span>Deep cleanup pipeline (slowest)</span>
+                        </div>
+                    </label>
+                </div>
+
+                <button class="btn" id="process-dataset-btn">Process Selected Image</button>
+            </div>
+
+            <div class="glass-card">
+                <div class="section-title">Live Upload</div>
+                <div class="upload-zone" id="drop-zone">
+                    <div class="upload-icon">↑</div>
+                    <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem;">Drop images here</h2>
+                    <p style="color: var(--text-dim); margin-bottom: 2rem;">Studio supports JPG, PNG, WEBP, AVIF, JFIF
+                    </p>
+                    <input type="file" id="file-input" hidden accept="image/*">
+                    <button class="btn" style="max-width: 300px;"
+                        onclick="document.getElementById('file-input').click()">Import Assets</button>
+                </div>
+
+                <div class="results-section" id="results-container">
+                    <div>
+                        <div class="image-container">
+                            <div class="image-label">Source</div>
+                            <img id="original-img" src="">
+                        </div>
+                    </div>
+                    <div>
+                        <div class="image-container" style="border-color: var(--primary);">
+                            <div class="image-label" style="color: var(--success);">Enhanced</div>
+                            <img id="processed-img" src="">
+                        </div>
+                        <div class="badge-row">
+                            <span class="pixel-badge">Upgraded Resolution</span>
+                            <span class="pixel-badge">Denoised Result</span>
+                            <span class="pixel-badge">Centered Object</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="loader-overlay" id="loader">
+        <div class="neon-spinner"></div>
+        <div style="text-align: center;">
+            <div style="font-weight: 700; font-size: 1.2rem; color: #fff;">Processing Image...</div>
+            <div style="color: var(--text-dim); margin-top: 0.5rem; font-size: 0.9rem;">Optimization in progress</div>
+        </div>
+    </div>
+
+    <script>
+        const datasetSelect = document.getElementById('dataset-select');
+        const datasetPreview = document.getElementById('dataset-preview');
+        const placeholder = document.getElementById('placeholder');
+        const processDatasetBtn = document.getElementById('process-dataset-btn');
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const resultsContainer = document.getElementById('results-container');
+        const loader = document.getElementById('loader');
+
+        // Asset Preview Logic
+        datasetSelect.addEventListener('change', () => {
+            const filename = datasetSelect.value;
+            if (!filename) {
+                datasetPreview.style.display = 'none';
+                placeholder.style.display = 'flex';
+                return;
+            }
+            datasetPreview.src = '/input-image/' + encodeURIComponent(filename) + '?t=' + Date.now();
+            datasetPreview.style.display = 'block';
+            placeholder.style.display = 'none';
+        });
+
+        // Processing Logic
+        processDatasetBtn.addEventListener('click', () => {
+            const filename = datasetSelect.value;
+            if (!filename) return alert('Select an asset first.');
+
+            const formData = new FormData();
+            formData.append('dataset_image', filename);
+            attachMode(formData, 'mode-dataset');
+            sendRequest(formData);
+        });
+
+        function attachMode(formData, radioName) {
+            const mode = document.querySelector(`input[name="${radioName}"]:checked`).value;
+            formData.append('quick_mode', mode === 'quick');
+            formData.append('fast_mode', mode === 'fast' || mode === 'full');
+            formData.append('ultra_mode', mode === 'full');
+        }
+
+        function sendRequest(formData) {
+            loader.style.display = 'flex';
+            resultsContainer.style.display = 'none';
+
+            fetch('/process', { method: 'POST', body: formData })
+                .then(r => r.json())
+                .then(data => {
+                    loader.style.display = 'none';
+                    if (data.error) return alert(data.error);
+
+                    document.getElementById('original-img').src = data.original + '?t=' + Date.now();
+                    document.getElementById('processed-img').src = data.processed + '?t=' + Date.now();
+                    resultsContainer.style.display = 'grid';
+                    resultsContainer.scrollIntoView({ behavior: 'smooth' });
+                })
+                .catch(() => {
+                    loader.style.display = 'none';
+                    alert('Processing engine failed.');
+                });
+        }
+
+        // Upload Logic
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            handleFile(e.dataTransfer.files[0]);
+        });
+
+        fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+
+        function handleFile(file) {
+            if (!file) return;
+            const formData = new FormData();
+            formData.append('image', file);
+            attachMode(formData, 'mode-dataset'); // Reusing mode selection
+            sendRequest(formData);
+        }
+
+        // Initialize Library
+        function initLibrary() {
+            fetch('/dataset-images')
+                .then(r => r.json())
+                .then(data => {
+                    datasetSelect.innerHTML = data.images.map(img =>
+                        `<option value="${img}">${img}</option>`
+                    ).join('');
+                    if (data.images.length) datasetSelect.dispatchEvent(new Event('change'));
+                });
+        }
+
+        initLibrary();
+    </script>
+</body>
+
+</html>
